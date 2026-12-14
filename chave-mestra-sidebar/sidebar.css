@@ -67,6 +67,7 @@
 
 .sb svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 :where(.sb button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.sb a) { color: inherit; text-decoration: none; }
 .sb :focus-visible { outline: 2px solid var(--violet-soft); outline-offset: 2px; }
 
 /* Texto: no expandir entra em cascata de cima para baixo (--i vem do JS); no recolher sai todo junto, rápido */
