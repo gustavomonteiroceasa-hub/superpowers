@@ -4,17 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chave Mestra — Barra lateral</title>
+<link rel="icon" href="assets/logo-mark.png">
 <link rel="stylesheet" href="sidebar.css">
 <style>
-  /* Só para a demonstração: página neutra, sem a cena do vídeo */
-  html, body { margin: 0; min-height: 100vh; background: #1b1a17; }
+  /* Só para a demonstração: um fundo com as cores da marca para o vidro ter o que mostrar */
+  html, body { margin: 0; min-height: 100vh; background: #f3f1f8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .demo { padding: 24px 32px 48px 0; display: grid; gap: 20px; max-width: 1100px; }
+  .demo-hero {
+    position: relative; overflow: hidden; border-radius: 24px; min-height: 280px;
+    background: #201b2f; color: #fff; padding: 36px 40px;
+  }
+  .demo-hero::before { content: ""; position: absolute; width: 360px; height: 360px; left: -120px; bottom: -170px; border-radius: 50%; background: #651efe; }
+  .demo-hero::after { content: ""; position: absolute; width: 150px; height: 150px; right: 18%; bottom: -60px; border-radius: 50%; background: #ffcf00; }
+  .demo-hero p { position: relative; margin: 0; opacity: .7; font-size: 14px; }
+  .demo-hero h1 { position: relative; margin: 6px 0 0; font-size: 44px; letter-spacing: -.02em; }
+  .demo-hero h1 span { color: #ffcf00; }
+  .demo-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .demo-card { height: 150px; border-radius: 20px; background: #fff; box-shadow: 0 1px 0 rgba(32,27,47,.06); }
+  .demo-card:nth-child(2) { background: #651efe; }
+  .demo-band { height: 220px; border-radius: 24px; background: linear-gradient(120deg, #651efe, #3b12a8); }
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
   <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="3.5"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
@@ -29,103 +44,102 @@
   <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2M8 13.5v-2M11 13.5V8.5M14 13.5v-3.5"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
-  <symbol id="i-updown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 </svg>
 
 <aside class="sb" id="sidebar" aria-label="Menu principal">
-  <button class="sb-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Recolher menu" data-tip="Recolher">
+  <button class="sb-toggle" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Recolher menu" data-tip="Expandir">
     <svg><use href="#i-chev-l"/></svg>
   </button>
 
   <!-- Painel principal -->
   <div class="sb-pane sb-pane--main is-active" data-pane="main">
-    <div class="sb-head">
-      <span class="sb-logo" aria-hidden="true"><svg><use href="#i-key"/></svg></span>
-      <span class="sb-text">
-        <span class="sb-title">Chave Mestra</span>
-        <span class="sb-sub">Plataforma de gestão</span>
-      </span>
-    </div>
-
-    <div class="sb-search" role="search">
-      <button class="sb-search-btn" type="button" aria-label="Buscar" data-tip="Buscar" tabindex="-1"><svg><use href="#i-search"/></svg></button>
-      <input class="sb-text" type="search" placeholder="Buscar no menu" aria-label="Buscar no menu" autocomplete="off">
-      <kbd class="sb-kbd sb-text" aria-hidden="true">⌘K</kbd>
-    </div>
+    <a class="sb-head" href="#" aria-label="Plataforma Chave Mestra — início">
+      <img class="sb-mark" src="assets/logo-mark.png" alt="" width="34" height="32">
+      <span class="sb-text sb-brand" aria-hidden="true"><small>Plataforma</small><strong>Chave Mestra</strong></span>
+    </a>
 
     <nav class="sb-nav" aria-label="Módulos">
+      <a class="sb-item" href="#" aria-current="page" data-tip="Painel"><svg><use href="#i-grid"/></svg><span class="sb-text sb-label">Painel</span></a>
+
       <div class="sb-group">
-        <div class="sb-sec"><span class="sb-text">Principal</span></div>
-        <a class="sb-item" href="#" aria-current="page" data-tip="Painel"><svg><use href="#i-grid"/></svg><span class="sb-text">Painel</span></a>
-        <a class="sb-item" href="#" data-tip="Notificações"><svg><use href="#i-bell"/></svg><span class="sb-text">Notificações</span><span class="sb-badge">5</span></a>
-        <a class="sb-item" href="#" data-tip="Agenda"><svg><use href="#i-cal"/></svg><span class="sb-text">Agenda</span><span class="sb-dot" role="img" aria-label="novidades"></span></a>
-        <a class="sb-item" href="#" data-tip="Tarefas"><svg><use href="#i-checks"/></svg><span class="sb-text">Tarefas</span><span class="sb-badge">12</span></a>
+        <button class="sb-item" type="button" aria-expanded="false" aria-controls="g-agenda" data-tip="Agenda"><svg><use href="#i-cal"/></svg><span class="sb-text sb-label">Agenda</span><span class="sb-dot" role="img" aria-label="pendências"></span><svg class="sb-text sb-chev"><use href="#i-chev-r"/></svg></button>
+        <div class="sb-sub" id="g-agenda"><div><ul>
+          <li><a class="sb-subitem" href="#" data-tip="Agenda"><svg><use href="#i-cal"/></svg>Agenda</a></li>
+          <li><a class="sb-subitem" href="#" data-tip="Tarefas"><svg><use href="#i-checks"/></svg>Tarefas<span class="sb-badge">12</span></a></li>
+        </ul></div></div>
       </div>
+
       <div class="sb-group">
-        <div class="sb-sec"><span class="sb-text">Operação</span></div>
-        <a class="sb-item" href="#" data-tip="Rotas"><svg><use href="#i-route"/></svg><span class="sb-text">Rotas</span></a>
-        <a class="sb-item" href="#" data-tip="Checklists"><svg><use href="#i-clip"/></svg><span class="sb-text">Checklists</span></a>
-        <a class="sb-item" href="#" data-tip="Documentos"><svg><use href="#i-file"/></svg><span class="sb-text">Documentos</span></a>
-        <a class="sb-item" href="#" data-tip="Modelos"><svg><use href="#i-copy"/></svg><span class="sb-text">Modelos</span></a>
-        <a class="sb-item" href="#" data-tip="Assinaturas"><svg><use href="#i-pen"/></svg><span class="sb-text">Assinaturas</span></a>
+        <button class="sb-item" type="button" aria-expanded="false" aria-controls="g-operacao" data-tip="Operação"><svg><use href="#i-route"/></svg><span class="sb-text sb-label">Operação</span><svg class="sb-text sb-chev"><use href="#i-chev-r"/></svg></button>
+        <div class="sb-sub" id="g-operacao"><div><ul>
+          <li><a class="sb-subitem" href="#" data-tip="Rotas"><svg><use href="#i-route"/></svg>Rotas</a></li>
+          <li><a class="sb-subitem" href="#" data-tip="Checklists"><svg><use href="#i-clip"/></svg>Checklists</a></li>
+        </ul></div></div>
       </div>
+
       <div class="sb-group">
-        <div class="sb-sec"><span class="sb-text">Equipe</span></div>
-        <button class="sb-item" type="button" data-open="messages" data-tip="Mensagens"><svg><use href="#i-chat"/></svg><span class="sb-text">Mensagens</span><span class="sb-badge is-accent">3</span></button>
-        <a class="sb-item" href="#" data-tip="Treinamentos"><svg><use href="#i-cap"/></svg><span class="sb-text">Treinamentos</span></a>
+        <button class="sb-item" type="button" aria-expanded="false" aria-controls="g-docs" data-tip="Documentos"><svg><use href="#i-file"/></svg><span class="sb-text sb-label">Documentos</span><svg class="sb-text sb-chev"><use href="#i-chev-r"/></svg></button>
+        <div class="sb-sub" id="g-docs"><div><ul>
+          <li><a class="sb-subitem" href="#" data-tip="Arquivos"><svg><use href="#i-file"/></svg>Arquivos</a></li>
+          <li><a class="sb-subitem" href="#" data-tip="Modelos"><svg><use href="#i-copy"/></svg>Modelos</a></li>
+          <li><a class="sb-subitem" href="#" data-tip="Assinaturas"><svg><use href="#i-pen"/></svg>Assinaturas</a></li>
+        </ul></div></div>
       </div>
+
+      <a class="sb-item" href="#" data-tip="Treinamentos"><svg><use href="#i-cap"/></svg><span class="sb-text sb-label">Treinamentos</span></a>
+
+      <button class="sb-item" type="button" data-open="messages" data-tip="Mensagens"><svg><use href="#i-chat"/></svg><span class="sb-text sb-label">Mensagens</span><span class="sb-badge">3</span><svg class="sb-text sb-chev"><use href="#i-chev-r"/></svg></button>
+
       <div class="sb-group">
-        <div class="sb-sec"><span class="sb-text">Análise</span></div>
-        <a class="sb-item" href="#" data-tip="Relatórios"><svg><use href="#i-chart"/></svg><span class="sb-text">Relatórios</span></a>
-        <a class="sb-item" href="#" data-tip="Análises"><svg><use href="#i-scan"/></svg><span class="sb-text">Análises</span></a>
+        <button class="sb-item" type="button" aria-expanded="false" aria-controls="g-relatorios" data-tip="Relatórios"><svg><use href="#i-chart"/></svg><span class="sb-text sb-label">Relatórios</span><svg class="sb-text sb-chev"><use href="#i-chev-r"/></svg></button>
+        <div class="sb-sub" id="g-relatorios"><div><ul>
+          <li><a class="sb-subitem" href="#" data-tip="Desempenho"><svg><use href="#i-chart"/></svg>Desempenho</a></li>
+          <li><a class="sb-subitem" href="#" data-tip="Análises"><svg><use href="#i-scan"/></svg>Análises</a></li>
+        </ul></div></div>
       </div>
     </nav>
 
+    <div class="sb-rule" aria-hidden="true"></div>
+
     <div class="sb-foot">
-      <div class="sb-rule" aria-hidden="true"></div>
-      <button class="sb-item sb-night" type="button" role="switch" aria-checked="false" data-tip="Modo noturno">
-        <svg><use href="#i-sun"/></svg><span class="sb-text">Modo noturno</span><span class="sb-switch" aria-hidden="true"></span>
-      </button>
-      <button class="sb-me" type="button" aria-label="Conta: Administrador — trocar conta" data-tip="Administrador">
-        <span class="sb-avatar" aria-hidden="true">A</span>
-        <span class="sb-text">
-          <span class="sb-name">Administrador</span>
-          <span class="sb-handle">@chavemestra</span>
-        </span>
-        <svg class="sb-text" aria-hidden="true"><use href="#i-updown"/></svg>
-      </button>
+      <div class="sb-search" role="search">
+        <button class="sb-search-btn" type="button" aria-label="Buscar" data-tip="Buscar" tabindex="-1"><svg><use href="#i-search"/></svg></button>
+        <input class="sb-text" type="search" placeholder="Buscar" aria-label="Buscar no menu" autocomplete="off">
+        <kbd class="sb-kbd sb-text" aria-hidden="true">⌘K</kbd>
+      </div>
+      <a class="sb-item" href="#" data-tip="Notificações"><svg><use href="#i-bell"/></svg><span class="sb-text sb-label">Notificações</span><span class="sb-badge">5</span></a>
+      <button class="sb-item sb-me" type="button" data-tip="Perfil e ajustes"><span class="sb-avatar" aria-hidden="true">A</span><span class="sb-text sb-label">Perfil e ajustes</span></button>
     </div>
   </div>
 
   <!-- Sub-tela: Mensagens (dados de demonstração) -->
   <div class="sb-pane sb-pane--sub" data-pane="messages" inert>
-    <div class="sb-head">
+    <div class="sb-subhead">
       <button class="sb-back" type="button" aria-label="Voltar ao menu"><svg><use href="#i-chev-l"/></svg></button>
       <span class="sb-text">
         <span class="sb-title">Mensagens</span>
-        <span class="sb-sub">3 não lidas</span>
+        <span class="sb-sub-title">3 não lidas</span>
       </span>
     </div>
     <ul class="sb-msgs">
       <li><button class="sb-msg" type="button">
-        <span class="sb-msg-av" style="background:#c6f432">F</span>
+        <span class="sb-msg-av" style="background:#ffcf00;color:#201b2f">F</span>
         <span class="sb-msg-body"><span class="sb-msg-name">Financeiro</span><span class="sb-msg-prev">Conciliação de dezembro pronta</span></span>
         <span class="sb-msg-meta"><span class="sb-msg-time">2 min</span><span class="sb-dot" role="img" aria-label="não lida"></span></span>
       </button></li>
       <li><button class="sb-msg" type="button">
-        <span class="sb-msg-av" style="background:#f2894a">S</span>
+        <span class="sb-msg-av" style="background:#651efe;color:#fff">S</span>
         <span class="sb-msg-body"><span class="sb-msg-name">Suporte</span><span class="sb-msg-prev">Chamado #482 respondido às 9:16</span></span>
         <span class="sb-msg-meta"><span class="sb-msg-time">8 min</span><span class="sb-dot" role="img" aria-label="não lida"></span></span>
       </button></li>
       <li><button class="sb-msg" type="button">
-        <span class="sb-msg-av" style="background:#a88bf7">C</span>
+        <span class="sb-msg-av" style="background:#f7f6fb;color:#201b2f">C</span>
         <span class="sb-msg-body"><span class="sb-msg-name">Comercial</span><span class="sb-msg-prev">Proposta aprovada pelo cliente</span></span>
         <span class="sb-msg-meta"><span class="sb-msg-time">1 h</span><span class="sb-dot" role="img" aria-label="não lida"></span></span>
       </button></li>
       <li><button class="sb-msg" type="button">
-        <span class="sb-msg-av" style="background:#6cb8f5">R</span>
+        <span class="sb-msg-av" style="background:#b9a3ff;color:#201b2f">R</span>
         <span class="sb-msg-body"><span class="sb-msg-name">Relatórios</span><span class="sb-msg-prev">Resumo semanal gerado</span></span>
         <span class="sb-msg-meta"><span class="sb-msg-time">3 h</span></span>
       </button></li>
@@ -137,7 +151,13 @@
 
 <div class="sb-tip" id="sb-tip" role="tooltip"></div>
 
-<main class="app-main"></main>
+<main class="app-main">
+  <div class="demo" aria-hidden="true">
+    <section class="demo-hero"><p>Conteúdo de demonstração</p><h1>Olá, <span>equipe</span>.</h1></section>
+    <div class="demo-row"><div class="demo-card"></div><div class="demo-card"></div><div class="demo-card"></div></div>
+    <div class="demo-band"></div>
+  </div>
+</main>
 
 <script src="sidebar.js"></script>
 </body>

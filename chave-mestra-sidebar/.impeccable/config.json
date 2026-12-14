@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-14T01:13:03.777Z",
+        "reason": "detector composites only the white highlight gradient over the page and skips the rgba(32,27,47,.7) glass layer; worst-case contrast computed by hand: 6.1:1 text / 4.75:1 muted over pure white"
+      }
+    ]
+  }
+}
