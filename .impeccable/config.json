@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "chave-mestra-sidebar/index.html"
+        ],
+        "createdAt": "2026-12-14T01:14:32.738Z",
+        "reason": "detector composites only the first highlight-gradient stop over the page and skips the rgba(32,27,47,.7) glass tint; worst-case contrast computed by hand: 6.1:1 text and 4.75:1 muted over pure white"
+      }
+    ]
+  }
+}
