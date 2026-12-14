@@ -17,6 +17,26 @@
 
   const isCollapsed = () => sb.classList.contains('is-collapsed');
   let pane = 'main';
+  let tipTimer, lastHide = 0;
+
+  // Ordem da cascata: cada rótulo recebe seu índice (--i) para entrar de cima para baixo
+  const order = [...sb.querySelectorAll('.sb-nav .sb-sec, .sb-nav .sb-item, .sb-foot .sb-item, .sb-me')];
+  order.forEach((el, i) => el.style.setProperty('--i', i + 1));
+  sb.querySelectorAll('.sb-msgs li, .sb-primary, .sb-caption').forEach((el, i) => el.style.setProperty('--i', i));
+
+  // Badges só animam durante a troca de forma; a classe sai quando tudo assentou
+  let morphTimer;
+  function morph() {
+    sb.classList.add('is-morphing');
+    clearTimeout(morphTimer);
+    morphTimer = setTimeout(() => sb.classList.remove('is-morphing'), 700);
+  }
+  // Ações de teclado não animam (usadas muitas vezes ao dia)
+  function instantly(fn) {
+    sb.classList.add('sb-no-anim');
+    fn();
+    requestAnimationFrame(() => requestAnimationFrame(() => sb.classList.remove('sb-no-anim')));
+  }
 
   function showPane(name) {
     if (name === pane) return;
@@ -32,6 +52,7 @@
   }
 
   function setCollapsed(c, persist = true) {
+    if (persist) morph();
     sb.classList.toggle('is-collapsed', c);
     root.classList.toggle('sb-collapsed', c);
     toggle.setAttribute('aria-expanded', String(!c));
@@ -66,9 +87,9 @@
       g.hidden = !any;
     });
   }
-  function openSearch() {
-    if (isCollapsed()) setCollapsed(false);
-    if (pane !== 'main') showPane('main');
+  function openSearch(viaKeyboard) {
+    const open = () => { if (isCollapsed()) setCollapsed(false); if (pane !== 'main') showPane('main'); };
+    viaKeyboard ? instantly(open) : open();
     input.focus();
   }
   input.addEventListener('input', filter);
@@ -76,11 +97,11 @@
     if (e.key === 'Escape') { input.value = ''; filter(); input.blur(); }
     if (e.key === 'Enter') sb.querySelector('.sb-nav .sb-item:not([hidden])')?.click();
   });
-  searchBtn.addEventListener('click', openSearch);
+  searchBtn.addEventListener('click', () => openSearch(false));
   if (!/Mac|iP(hone|ad)/.test(navigator.platform)) sb.querySelector('.sb-kbd').textContent = 'Ctrl K';
 
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(true); }
     else if (e.key === 'Escape' && pane !== 'main') showPane('main');
   });
 
@@ -106,9 +127,17 @@
     store.set('sb-night', on ? '1' : '0');
   });
 
-  // Tooltip: só no trilho (e sempre no botão de recolher)
-  function showTip(el) {
+  // Tooltip: só no trilho (e sempre no botão de recolher).
+  // O primeiro espera o ponteiro assentar; com um já aberto, os vizinhos aparecem sem animação.
+  function queueTip(el) {
+    clearTimeout(tipTimer);
+    const warm = tip.classList.contains('is-on') || performance.now() - lastHide < 400;
+    if (warm) showTip(el, true);
+    else tipTimer = setTimeout(() => showTip(el, false), 300);
+  }
+  function showTip(el, instant) {
     if (!isCollapsed() && el !== toggle) return;
+    tip.toggleAttribute('data-instant', instant);
     const badge = el.querySelector('.sb-badge');
     tip.textContent = el.dataset.tip;
     if (badge) tip.append(Object.assign(document.createElement('b'), { textContent: badge.textContent }));
@@ -118,11 +147,16 @@
     tip.style.top = `${r.top + r.height / 2}px`;
     tip.classList.add('is-on');
   }
-  function hideTip() { tip.classList.remove('is-on'); }
+  function hideTip() {
+    clearTimeout(tipTimer);
+    if (tip.classList.contains('is-on')) lastHide = performance.now();
+    tip.removeAttribute('data-instant');
+    tip.classList.remove('is-on');
+  }
   const tipTarget = e => e.target.closest?.('[data-tip]');
-  sb.addEventListener('pointerover', e => { const t = tipTarget(e); if (t) showTip(t); });
+  sb.addEventListener('pointerover', e => { const t = tipTarget(e); if (t && !t.contains(e.relatedTarget)) queueTip(t); });
   sb.addEventListener('pointerout', e => { if (tipTarget(e) && !tipTarget(e).contains(e.relatedTarget)) hideTip(); });
-  sb.addEventListener('focusin', e => { const t = tipTarget(e); if (t && t.matches(':focus-visible')) showTip(t); });
+  sb.addEventListener('focusin', e => { const t = tipTarget(e); if (t && t.matches(':focus-visible')) showTip(t, tip.classList.contains('is-on')); });
   sb.addEventListener('focusout', hideTip);
   sb.querySelector('.sb-nav').addEventListener('scroll', hideTip, { passive: true });
 })();

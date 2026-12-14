@@ -13,8 +13,16 @@
   --sb-w: 272px;
   --sb-w-collapsed: 72px;
   --sb-gap: 16px;
-  --ease: cubic-bezier(.32, .72, 0, 1);
-  --t-shape: .45s;
+  /* Linguagem de movimento Chave Mestra: curvas e tempos compartilhados */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* chegadas e respostas */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* forma do painel */
+  --d-press: 120ms;      /* toque / clique */
+  --d-tip: 125ms;        /* tooltip */
+  --d-state: 180ms;      /* hover, cor, toggle */
+  --d-exit: 140ms;       /* saídas são mais rápidas que entradas */
+  --d-pane: 260ms;       /* troca de tela dentro da barra */
+  --d-collapse: 300ms;   /* recolher */
+  --d-expand: 380ms;     /* expandir (giro da chave) */
 }
 :root[data-night] { --glass: rgba(26, 25, 23, .74); --fill: rgba(255, 255, 255, .06); }
 
@@ -22,8 +30,9 @@
 ::selection { background: var(--accent); color: var(--on-accent); }
 
 /* Espaço reservado para o conteúdo da página (use .app-main no layout PHP) */
-.app-main { margin-left: calc(var(--sb-w) + var(--sb-gap) * 2); transition: margin-left var(--t-shape) var(--ease); }
-.sb-collapsed .app-main { margin-left: calc(var(--sb-w-collapsed) + var(--sb-gap) * 2); }
+.app-main { margin-left: calc(var(--sb-w) + var(--sb-gap) * 2); }
+/* O conteúdo nunca anima layout: abre espaço na hora ao expandir, ocupa o espaço só quando o painel termina de recolher */
+.sb-collapsed .app-main { margin-left: calc(var(--sb-w-collapsed) + var(--sb-gap) * 2); transition: margin-left 0s var(--d-collapse); }
 
 .sb {
   position: fixed; z-index: 40;
@@ -40,28 +49,44 @@
   color: var(--text);
   font: 500 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: width var(--t-shape) var(--ease), border-radius var(--t-shape) var(--ease), background .3s;
+  /* Exceção deliberada a "não animar width": painel fixo e isolado (contain), o resto da página não reflui */
+  contain: layout style;
+  transition: width var(--d-expand) var(--ease-drawer), border-radius var(--d-expand) var(--ease-drawer), background var(--d-pane) ease;
 }
-.sb.is-collapsed { width: var(--sb-w-collapsed); border-radius: 36px; }
-.sb-no-anim, .sb-no-anim * { transition: none !important; }
+.sb.is-collapsed {
+  width: var(--sb-w-collapsed); border-radius: 36px;
+  transition-duration: var(--d-collapse), var(--d-collapse), var(--d-pane);
+}
+.sb-no-anim, .sb-no-anim * { transition: none !important; animation: none !important; }
 
 .sb svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 :where(.sb button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .sb :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Texto que some no trilho: sai rápido, volta depois que a largura cresce */
-.sb-text { white-space: nowrap; min-width: 0; transition: opacity .2s .16s, visibility 0s; }
-.is-collapsed .sb-text { opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
+/* Texto: no expandir entra em cascata de cima para baixo (--i vem do JS); no recolher sai todo junto, rápido */
+.sb-text {
+  white-space: nowrap; min-width: 0;
+  --delay: calc(110ms + min(var(--i, 0) * 14ms, 140ms));
+  transition: opacity var(--d-state) var(--ease-out) var(--delay), transform var(--d-pane) var(--ease-out) var(--delay), visibility 0s;
+}
+.is-collapsed .sb-text {
+  opacity: 0; visibility: hidden; transform: translateX(-6px);
+  transition: opacity 100ms var(--ease-out), transform 100ms var(--ease-out), visibility 0s 100ms;
+}
 
 /* Painéis (navegação / mensagens) ocupam a mesma célula */
 .sb-pane {
   grid-area: 1 / 1; min-height: 0; min-width: 0;
   display: flex; flex-direction: column;
-  transition: opacity .22s var(--ease), transform .22s var(--ease), visibility 0s;
+  transition: opacity var(--d-pane) var(--ease-out), transform var(--d-pane) var(--ease-out), filter var(--d-pane) var(--ease-out), visibility 0s;
 }
-.sb-pane:not(.is-active) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s, transform .16s, visibility 0s .16s; }
-.sb-pane--main:not(.is-active) { transform: translateX(-12px); }
-.sb-pane--sub:not(.is-active) { transform: translateX(12px); }
+/* A tela que sai recua e desfoca para dentro do vidro; volta pelo mesmo caminho */
+.sb-pane:not(.is-active) {
+  opacity: 0; visibility: hidden; pointer-events: none; filter: blur(6px);
+  transition: opacity var(--d-exit) var(--ease-out), transform var(--d-exit) var(--ease-out), filter var(--d-exit) var(--ease-out), visibility 0s var(--d-exit);
+}
+.sb-pane--main:not(.is-active) { transform: translateX(-16px); }
+.sb-pane--sub:not(.is-active) { transform: translateX(16px); }
 
 /* Cabeçalho */
 .sb-head { display: flex; align-items: center; gap: 12px; height: 48px; flex: none; }
@@ -71,7 +96,9 @@
   background: var(--accent); color: var(--on-accent);
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
 }
-.sb-logo svg { stroke-width: 2.2; }
+.sb-logo svg { stroke-width: 2.2; transition: transform var(--d-expand) var(--ease-out); }
+/* Giro da chave: trava ao recolher, destrava ao expandir */
+.is-collapsed .sb-logo svg { transform: rotate(-90deg); transition-duration: var(--d-collapse); }
 .sb-title { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 .sb-sub { font-size: 13px; font-weight: 400; color: var(--muted); }
 .sb-head .sb-text { display: grid; gap: 1px; }
@@ -82,11 +109,12 @@
   display: grid; place-items: center;
   background: #fbfbf9; color: #1b1a17;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
-  transition: transform .15s;
+  transition: transform var(--d-press) var(--ease-out);
 }
-.sb-toggle:hover { transform: scale(1.08); }
-.sb-toggle svg { width: 16px; height: 16px; stroke-width: 2.4; transition: transform var(--t-shape) var(--ease); }
-.is-collapsed .sb-toggle svg { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .sb-toggle:hover { transform: scale(1.08); } }
+.sb-toggle:active { transform: scale(.92); }
+.sb-toggle svg { width: 16px; height: 16px; stroke-width: 2.4; transition: transform var(--d-expand) var(--ease-drawer); }
+.is-collapsed .sb-toggle svg { transform: rotate(180deg); transition-duration: var(--d-collapse); }
 
 /* Busca */
 .sb-search {
@@ -94,7 +122,7 @@
   height: 44px; margin: 14px 0 2px; padding: 0 11px;
   border-radius: 22px; overflow: hidden;
   background: var(--fill); border: 1px solid rgba(255, 255, 255, .1);
-  transition: border-color .15s, background .15s;
+  transition: border-color var(--d-state) ease, background var(--d-state) ease;
 }
 .sb-search:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 .sb-search-btn { display: grid; place-items: center; color: var(--muted); }
@@ -132,9 +160,9 @@
 .sb-sec::before, .sb-rule::before {
   content: ""; position: absolute; left: 12px; bottom: 12px;
   width: 20px; height: 1px; background: var(--faint);
-  opacity: 0; transition: opacity .2s;
+  opacity: 0; transition: opacity 100ms ease;
 }
-.is-collapsed .sb-sec::before, .is-collapsed .sb-rule::before { opacity: 1; transition-delay: .15s; }
+.is-collapsed .sb-sec::before, .is-collapsed .sb-rule::before { opacity: 1; transition: opacity var(--d-state) ease 160ms; }
 .sb-rule { position: relative; height: 18px; flex: none; }
 .sb-rule::before { bottom: 8px; }
 
@@ -145,7 +173,7 @@
   border-radius: 20px; border: 1px solid transparent;
   color: var(--text); text-decoration: none; text-align: left;
   white-space: nowrap; overflow: hidden;
-  transition: background .15s, border-color .15s;
+  transition: background var(--d-state) ease, border-color var(--d-state) ease;
 }
 .sb-item[hidden] { display: none; }
 .sb-item:hover { background: var(--fill); }
@@ -157,8 +185,13 @@
 }
 .sb-item > .sb-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 
-/* Badges e pontos viram ponto sobre o ícone no trilho */
-.sb-badge, .sb-dot { flex: none; transition: opacity .2s .16s; }
+/* Badges e pontos viram ponto sobre o ícone no trilho: trocam de forma invisíveis e reaparecem no lugar novo */
+.sb-badge, .sb-dot { flex: none; }
+/* Só durante a troca de estado (classe .is-morphing, posta pelo JS): nada anima no carregamento */
+.is-morphing .sb-item :is(.sb-badge, .sb-dot) { animation: sb-pop var(--d-state) var(--ease-out) calc(110ms + min(var(--i, 0) * 14ms, 140ms)) both; }
+.is-morphing.is-collapsed .sb-item :is(.sb-badge, .sb-dot) { animation: sb-pop-rail var(--d-state) var(--ease-out) 160ms both; }
+@keyframes sb-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes sb-pop-rail { from { opacity: 0; transform: scale(.4); } }
 .sb-badge {
   min-width: 24px; height: 20px; padding: 0 7px; border-radius: 10px;
   display: grid; place-items: center;
@@ -174,7 +207,6 @@
   font-size: 0; border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 2px rgba(40, 38, 34, .9);
-  transition: none;
 }
 
 /* Rodapé */
@@ -182,17 +214,19 @@
 .sb-switch {
   flex: none; width: 38px; height: 22px; border-radius: 11px; margin-right: 4px;
   position: relative; background: rgba(255, 255, 255, .16);
-  transition: background .2s, opacity .2s .16s;
+  transition: background var(--d-state) ease, opacity var(--d-state) var(--ease-out) calc(110ms + min(var(--i, 0) * 14ms, 140ms));
 }
 .sb-switch::after {
   content: ""; position: absolute; top: 3px; left: 3px;
   width: 16px; height: 16px; border-radius: 50%; background: #fbfbf9;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
-  transition: transform .2s var(--ease);
+  transition: transform var(--d-state) var(--ease-out);
 }
+.sb-night:active .sb-switch::after { transform: scaleX(1.15); }
 [aria-checked="true"] > .sb-switch { background: var(--accent); }
 [aria-checked="true"] > .sb-switch::after { transform: translateX(16px); }
-.is-collapsed .sb-switch { opacity: 0; transition: opacity .12s; }
+[aria-checked="true"]:active > .sb-switch::after { transform: translateX(13px) scaleX(1.15); }
+.is-collapsed .sb-switch { opacity: 0; visibility: hidden; transition: none; }
 
 .sb-me {
   display: flex; align-items: center; gap: 12px;
@@ -222,15 +256,21 @@
   width: 44px; height: 44px; flex: none; border-radius: 50%;
   display: grid; place-items: center;
   border: 1px solid rgba(255, 255, 255, .22);
-  transition: background .15s;
+  transition: background var(--d-state) ease, transform var(--d-press) var(--ease-out);
 }
 .sb-back:hover { background: var(--fill); }
+.sb-back:active { transform: scale(.94); }
 .sb-msgs { list-style: none; margin: 18px 0 0; padding: 0; overflow-y: auto; scrollbar-width: none; }
 .sb-msg {
   display: grid; grid-template-columns: 44px 1fr auto; align-items: center; column-gap: 12px;
   width: 100%; padding: 12px 8px; border-radius: 22px;
-  text-align: left; transition: background .15s;
+  text-align: left; transition: background var(--d-state) ease;
 }
+/* Conversas chegam em cascata quando a sub-tela abre; somem junto com ela */
+.sb-pane--sub .sb-msgs li, .sb-pane--sub .sb-primary, .sb-pane--sub .sb-caption {
+  transition: opacity var(--d-pane) var(--ease-out) calc(20ms + var(--i, 0) * 40ms), transform var(--d-pane) var(--ease-out) calc(20ms + var(--i, 0) * 40ms);
+}
+.sb-pane--sub:not(.is-active) :is(.sb-msgs li, .sb-primary, .sb-caption) { opacity: 0; transform: translateY(8px); transition-duration: 0s; transition-delay: var(--d-exit); }
 .sb-msgs li + li { border-top: 1px solid var(--faint); }
 .sb-msgs li:hover + li, .sb-msgs li:has(+ li:hover) { border-top-color: transparent; }
 .sb-msg:hover { background: var(--fill); }
@@ -251,8 +291,8 @@
   background: var(--accent); color: var(--on-accent);
   font-weight: 650; font-size: 16px;
   box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5);
-  transition: transform .15s, filter .15s;
 }
+.sb-pane--sub.is-active .sb-primary { transition: opacity var(--d-pane) var(--ease-out) 220ms, transform var(--d-press) var(--ease-out), filter var(--d-state) ease; }
 .sb-primary:hover { filter: brightness(1.05); }
 .sb-primary:active { transform: scale(.98); }
 .sb-primary svg { stroke-width: 2.4; width: 18px; height: 18px; }
@@ -268,12 +308,28 @@
   box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .45);
   font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   white-space: nowrap; pointer-events: none;
-  opacity: 0; transform: translate(-4px, -50%);
-  transition: opacity .12s, transform .12s var(--ease);
+  opacity: 0; transform: translateY(-50%) scale(.97); transform-origin: left center;
+  transition: opacity var(--d-tip) var(--ease-out), transform var(--d-tip) var(--ease-out);
 }
-.sb-tip.is-on { opacity: 1; transform: translate(0, -50%); }
+.sb-tip.is-on { opacity: 1; transform: translateY(-50%); }
+.sb-tip[data-instant] { transition-duration: 0s; }
 .sb-tip b { font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 6px; background: rgba(0, 0, 0, .08); }
 
+/* Menos movimento: nada desliza, gira ou muda de tamanho; opacidade e cor continuam contando o que mudou */
 @media (prefers-reduced-motion: reduce) {
-  .sb, .sb *, .sb-tip, .app-main { transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .sb, .sb.is-collapsed, .sb-toggle svg, .sb-logo svg { transition: background var(--d-pane) ease; }
+  .is-collapsed .sb-logo svg { transform: none; }
+  .sb-text, .is-collapsed .sb-text { transform: none; transition-property: opacity, visibility; transition-delay: 0s; }
+  /* a largura muda na hora, então o texto também sai na hora (senão vaza para fora do trilho) */
+  .is-collapsed .sb-text, .is-collapsed .sb-switch { transition: none; }
+  .sb-switch { transition-delay: 0s; }
+  .is-collapsed :is(.sb-sec, .sb-rule)::before { transition-delay: 0s; }
+  .sb-pane, .sb-pane:not(.is-active) { transform: none; filter: none; }
+  /* sem deslocamento, as duas telas se sobreporiam: a antiga sai num passo, a nova aparece */
+  .sb-pane:not(.is-active) { transition: none; }
+  .sb-pane--sub :is(.sb-msgs li, .sb-primary, .sb-caption) { transform: none !important; transition-delay: 0s !important; }
+  .is-morphing .sb-item :is(.sb-badge, .sb-dot), .is-morphing.is-collapsed .sb-item :is(.sb-badge, .sb-dot) { animation-name: sb-fade; animation-delay: 0s; }
+  .sb-tip, .sb-tip.is-on { transform: translateY(-50%); }
+  .sb-toggle:hover, .sb-toggle:active, .sb-back:active, .sb-primary:active { transform: none; }
 }
+@keyframes sb-fade { from { opacity: 0; } }

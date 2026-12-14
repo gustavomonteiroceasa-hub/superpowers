@@ -24,3 +24,11 @@ FIRST VIEWPORT: Painel fixo à esquerda com 16px de margem, altura total; topo c
 FORM: seed: none (pinned) "exatamente igual ao video, mas apenas essa barra lateral, sem o fundo"
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
+
+## Motion thesis
+
+Focal moment: "giro da chave" — ao expandir, a chave do logo gira 90° (destrava) enquanto o vidro abre e os rótulos entram em cascata de cima para baixo (14ms por linha, teto 140ms); ao recolher, tudo sai junto e rápido e a chave trava.
+Continuity: sub-tela de Mensagens entra pela direita e a navegação recua com desfoque para dentro do vidro; voltar percorre o mesmo caminho. Conversas chegam em cascata (40ms).
+Feedback: pressão (scale .92–.97, 120ms), hover só de cor (180ms), knob do toggle estica ao pressionar, tooltip com 300ms de espera no primeiro e instantâneo entre vizinhos.
+Budget: largura anima só no painel fixo com contain; o conteúdo da página nunca anima layout (margem troca de uma vez). ⌘K e busca não animam. Reduced motion: sem deslocamento, giro, blur ou largura animada; só opacidade e cor.
+Tokens: ease-out cubic-bezier(0.23,1,0.32,1); drawer cubic-bezier(0.32,0.72,0,1); 120/125/140/180/260/300/380ms.
