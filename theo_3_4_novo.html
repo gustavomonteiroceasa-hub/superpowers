@@ -443,6 +443,13 @@
     .mtr-stage > .mtr-pane, .mtr-stage > .mtr-pane.antes, .mtr-mentores, .mtr-mc { transform: none; }
     .mtr-mentores.on .mtr-mc { transition: opacity .2s ease; }
   }
+
+  /* tamanho em tela cheia (zoom 100% do navegador): o painel aparece ~17% menor, como no protótipo aprovado */
+  @media (min-width: 521px) {
+    .mtr-root { --z: .83; }
+    .mtr-panel, .mtr-fab, .mtr-toast-fora { zoom: var(--z); }
+    .mtr-panel { height: min(1000px, calc((100vh - 40px) / var(--z))); max-height: none; max-width: calc((100vw - 24px) / var(--z)); }
+  }
 </style>
 
 <div class="mtr-root" id="mtr-root">
