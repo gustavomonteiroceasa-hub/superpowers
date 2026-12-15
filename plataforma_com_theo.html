@@ -10109,6 +10109,9 @@ if(ler().n)abrir();else{try{history.replaceState(null,'',chave()||'#/painel')}ca
   $("mtr-fechar").onclick = fechar;
   $("mtr-novo").onclick = nova;
   $("mtr-hist").onclick = function () { if (tela === "hist") irAba(aba); else { tela = "hist"; mostrar(); } };
+  /* tamanho proporcional à tela: o painel ocupa ~29% da largura (igual em qualquer escala do Windows/zoom) */
+  function ajustarZoom() { var z = Math.max(.6, Math.min(.9, window.innerWidth * .288 / 660)); document.querySelector(".mtr-root").style.setProperty("--z", z.toFixed(3)); }
+  ajustarZoom(); window.addEventListener("resize", ajustarZoom);
   renderMentores(); $("mtr-chave2").onclick = function () { tela = "dados"; mostrar(); };
   $("mtr-chave").onclick = function () { if (tela === "dados") irAba(aba); else { tela = "dados"; mostrar(); } };
   ["conv", "cron", "analise", "estudo"].forEach(function (k) { $("tab-" + k).onclick = function () { irAba(k); }; });
