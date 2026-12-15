@@ -2,6 +2,7 @@
   THEO 3.2 · MENTOR IA · PLATAFORMA CHAVE MESTRA (widget de chat com a nova interface)
   Cole este bloco inteiro em um elemento "HTML / Código incorporado" do 123 Sites
   (de preferência no rodapé, para aparecer em todas as páginas).
+  A plataforma pode definir window.MENTOR_IR(destino, {tema, materia}) para abrir flashcards/questões etc. (retorne false se não houver a tela).
   Só edite a seção CONFIGURAÇÃO dentro do bloco de script (a URL do seu Worker em "urlMentor").
 
   O nome do aluno e o cronograma continuam sendo entregues pela plataforma:
@@ -1604,9 +1605,11 @@
       falarProximaVez = true; pedir("Faça um resumo explicativo de 3 minutos sobre " + tm + ", em texto corrido e fácil de ouvir (sem tabelas, listas longas ou desenhos), com exemplos e a pegadinha mais comum de prova.");
     }));
     corpo.appendChild(linhaEstudo(IC.raio, "Flashcards Inteligentes do Theo", "10 cards revisando " + tn, "Praticar 10 Cards", function () {
+      if (irPlataforma("flashcards", { tema: t && t.nome, materia: t && t.materia })) return;
       pedir("Vamos praticar 10 flashcards sobre " + tm + ". Mostre um card por vez (só a pergunta), espere minha resposta, corrija e passe para o próximo. No fim, registre meu desempenho e me diga o que revisar.");
     }));
     corpo.appendChild(linhaEstudo(IC.ajuda, "Simulado Guiado do Theo", "5 questões comentadas passo a passo", "Iniciar Questões", function () {
+      if (irPlataforma("questoes", { tema: t && t.nome, materia: t && t.materia })) return;
       pedir("Faça um simulado guiado de 5 questões sobre " + tm + ", no estilo ENEM, uma por vez. Espere minha resposta, comente passo a passo e, no fim, registre meu desempenho.");
     }, true));
     if (t) corpo.appendChild(dicaEl(t));
@@ -1614,6 +1617,12 @@
       if (m) { var cm = cardMissao(g); if (cm) corpo.appendChild(cm); }
       else { var np = cardProximoPasso(g); if (np) corpo.appendChild(np); }
     }
+  }
+  /* leva o aluno a uma área da plataforma (a plataforma define window.MENTOR_IR; sem ela, cai no chat) */
+  function irPlataforma(dest, info) {
+    if (typeof window.MENTOR_IR !== "function") return false;
+    try { if (window.MENTOR_IR(dest, info || {}) === false) return false; } catch (e) { return false; }
+    fechar(); return true;
   }
   function dicaEl(t) {
     var chave = "theo_dica_v1_" + iso(new Date()) + "_" + norm(t.nome).slice(0, 40), d = h("div", "mtr-ouro"), ic = h("span", "mtr-ouro-ic"), tx = h("div", "mtr-ouro-tx");
